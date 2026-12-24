@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://intrepidcore.io/ices/mission-bundle/v2.schema.json",
+  "$id": "https://intrepidcore.net/ices/mission-bundle/v2.schema.json",
   "title": "ICES MissionBundle",
   "description": "Objet de preuve canonique scelle Ed25519 (ICES v0.1). Enveloppe universelle (header/gates/ices_envelope) commune a tous les produits IntrepidCore ; charge utile (inputs/outputs) specifique au domaine, validee par les blocs if/then ci-dessous. Un bundle sans 'scenario' ni 'ices_envelope' est l'etat legacy deterministe (retrocompatible).",
   "type": "object",

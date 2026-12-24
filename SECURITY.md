@@ -1,6 +1,6 @@
 # Sécurité
 
-Pour signaler une faille dans la spécification, le vérificateur ou un vecteur de test, écrivez à **contact@intrepidcore.io** avec « ICES sécurité » en objet. Ne publiez pas la faille avant d'avoir reçu une réponse.
+Pour signaler une faille dans la spécification, le vérificateur ou un vecteur de test, écrivez à **contact@intrepidcore.net** avec « ICES sécurité » en objet. Ne publiez pas la faille avant d'avoir reçu une réponse.
 
 Indiquez : la version concernée, comment reproduire le problème et l'effet attendu sur la vérification d'un sceau. Une réponse est donnée dans un délai de quelques jours ouvrés ; ce dépôt est maintenu par une personne.
 

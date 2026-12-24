@@ -65,6 +65,6 @@ Voir [`CONTRIBUTING.md`](CONTRIBUTING.md). Pour une faille de sécurité, voir [
 
 ## Contact
 
-contact@intrepidcore.io
+contact@intrepidcore.net
 
 Copyright 2026 Serge TABE DJATO.
