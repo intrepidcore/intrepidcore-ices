@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Serge TABE DJATO
-"""Figures du livre blanc ICES v4.0, conformes au guide de rédaction v7.0.
+"""Figures du livre blanc ICES v4.1, conformes au guide de rédaction v7.0.
 
 - format vectoriel (PDF, polices incorporées), police Times New Roman ;
 - aucun titre dans l'image : le titre déclaratif est dans la légende LaTeX ;
@@ -64,7 +64,7 @@ enregistrer("fig_airgap")
 # 2. Les trois garanties
 fig, ax = plt.subplots(figsize=(W, 2.9))
 niveaux = ["nulle", "faible", "conditionnelle", "forte"]
-rows = [("Intégrité du calcul", 3, INTREPID, "sous deux hypothèses : résistance de SHA3-256 aux collisions, inforgeabilité d'Ed25519"),
+rows = [("Intégrité du calcul", 3, INTREPID, "sous deux hypothèses : résistance de SHA3-256 aux collisions, inforgeabilité d'une des deux signatures"),
         ("Attribution", 2, ACCENT, "conditionnée à la gouvernance du registre de confiance"),
         ("Véracité physique", 0, ROUGE, "nulle par construction : traitée hors de la cryptographie")]
 for i, (nom, v, col, note) in enumerate(rows):
@@ -121,25 +121,25 @@ ax.xaxis.grid(False)
 plt.subplots_adjust(left=0.25)
 enregistrer("fig_keywindow")
 
-# 5. Validité à long terme et re-ancrage
-fig, ax = plt.subplots(figsize=(W, 2.7))
-ax.broken_barh([(2026, 12)], (1.6, 0.7), facecolors=INTREPID, alpha=0.9, zorder=3)
-ax.broken_barh([(2038, 28)], (1.6, 0.7), facecolors=VERT, alpha=0.75, zorder=3)
-ax.text(2032, 1.95, "Ed25519", ha="center", va="center", color="white")
-ax.text(2052, 1.95, "algorithme post-quantique", ha="center", va="center", color="white")
-ax.axvspan(2035, 2045, color=ROUGE, alpha=0.10, zorder=1)
-ax.text(2040, 2.8, "fenêtre de menace quantique\n(estimation 2035 à 2045)", ha="center", fontsize=8.5, color=ROUGE)
-for yr in [2030, 2034, 2037]:
-    ax.plot([yr, yr], [1.6, 2.3], color="#333", lw=0.8, zorder=4)
-    ax.plot(yr, 2.3, marker="v", color="#333", markersize=5, zorder=5)
-ax.text(2033.5, 1.15, "re-ancrages périodiques\n(contre-signature)", ha="center", fontsize=8.5)
-ax.annotate("émission\ndu sceau", xy=(2026, 1.6), xytext=(2027, 0.65), ha="left", fontsize=8.5,
-            arrowprops=dict(arrowstyle="->", color="#222", lw=0.9))
-ax.set_xlim(2024, 2067); ax.set_ylim(0.4, 3.3)
-ax.set_yticks([]); ax.set_xlabel("Année")
-ax.set_xticks([2026, 2036, 2046, 2056, 2066])
-ax.spines[["top", "right", "left"]].set_visible(False)
-ax.xaxis.grid(False)
+# 5. Registre daté et renouvellement (schéma sans échelle de temps)
+fig, ax = plt.subplots(figsize=(W, 3.0))
+rangs = [(2.6, "Signature Ed25519"), (1.6, "Signature SLH-DSA"), (0.6, "Registre daté")]
+ax.broken_barh([(1, 13)], (2.3, 0.6), facecolors=INTREPID, alpha=0.9, zorder=3)
+ax.broken_barh([(14, 9)], (2.3, 0.6), facecolors="#E4E4E4", edgecolor="#AAAAAA", hatch="///", linewidth=0.5, zorder=3)
+ax.text(18.5, 2.6, "affaiblie", ha="center", va="center", zorder=6, bbox=dict(facecolor="white", edgecolor="none", pad=1.8))
+ax.broken_barh([(1, 22)], (1.3, 0.6), facecolors=VERT, alpha=0.85, zorder=3)
+ax.text(18.5, 1.6, "toujours reconnue", ha="center", va="center", color="white", zorder=6)
+ax.plot([1, 23], [0.6, 0.6], color="#333333", lw=1.2, zorder=3)
+for x0, t in ((2.2, "dépôt : le sceau\nexistait à cette date"), (12.4, "renouvellement,\navant l'affaiblissement")):
+    ax.plot(x0, 0.6, marker="o", markersize=9, color=ACCENT, zorder=5)
+    ax.text(x0 - (1.2 if x0 < 5 else 0), 0.28, t, ha="left" if x0 < 5 else "center", va="top", fontsize=8.5)
+ax.plot([14, 14], [0.75, 3.1], color=ROUGE, lw=1.2, ls="--", zorder=4)
+ax.text(14, 3.2, "date inconnue", ha="center", va="bottom", color=ROUGE, fontsize=8.8)
+for yy, nom in rangs:
+    ax.text(0.6, yy, nom, ha="right", va="center")
+ax.annotate("", xy=(23.4, 0.6), xytext=(22.5, 0.6), arrowprops=dict(arrowstyle="-|>", color="#333333", lw=1.2))
+ax.set_xlim(-5.6, 23.8); ax.set_ylim(-0.6, 3.6)
+ax.axis("off")
 enregistrer("fig_ltv")
 
 # 6. Hiérarchie des preuves de terrain
@@ -178,10 +178,10 @@ enregistrer("fig_trust")
 
 # 8. Couverture du modèle de menace
 fig, ax = plt.subplots(figsize=(W, 3.3))
-menaces = ["Altération d'un dossier scellé", "Vol d'une clé de signature", "BCT ou témoin corrompu",
-           "Substitution physique de matériau", "Faille de l'implémentation", "Adversaire quantique (2035 à 2045)"]
+menaces = ["Altération d'un dossier scellé", "Fausse date après révocation", "Vol d'une clé de signature", "BCT ou témoin corrompu",
+           "Substitution physique de matériau", "Faille de l'implémentation", "Algorithme de signature affaibli"]
 cols = ["Détection", "Réponse"]
-grille = np.array([[2, 2], [1, 2], [1, 1], [0, 1], [1, 2], [0, 1]])
+grille = np.array([[2, 2], [2, 2], [1, 2], [1, 1], [0, 1], [1, 2], [0, 1]])
 ax.imshow(grille, cmap=ListedColormap([GRIS, ACCENT, VERT]), vmin=0, vmax=2, aspect="auto")
 mots = {0: "faible", 1: "partielle", 2: "forte"}
 for i in range(len(menaces)):
