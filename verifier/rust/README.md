@@ -50,7 +50,7 @@ Le format 0.1 ne signe ni la date, ni le projet. Le vérificateur le rappelle à
 - **SHA3-256** : le renouvellement ne couvre pas un affaiblissement de la fonction de hachage elle-même.
 - **Clés privées en clair** dans les fichiers de `ices keygen` : outil de démonstration et d'intégration, pas de coffre.
 - **Pas d'audit cryptographique indépendant.** Les auteurs de la bibliothèque `slh-dsa` indiquent qu'elle n'a pas été auditée. Les signatures des vecteurs sont recontrôlées par OpenSSL (`tests/test_0_2.py`).
-- **Plateformes** : la version 0.2 a été construite et testée sous macOS (x86_64) le 29 décembre 2026. Linux et Windows sont confiés au workflow du dépôt.
+- **Plateformes** : la version 0.2 a été construite et testée sous macOS, Linux (Ubuntu) et Windows, en x86_64, le 29 décembre 2026 (49 tests Rust, parité avec le script Python, contrôle par OpenSSL). Pas de test sur architecture ARM.
 
 ## Écarts connus avec le vérificateur Python (format 0.1)
 
