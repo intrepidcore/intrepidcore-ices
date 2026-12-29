@@ -116,6 +116,14 @@ class TestVerification(unittest.TestCase):
         self.assertEqual(v["anchoring"], "REVOQUEE")
         self.assertFalse(v["valid"])
 
+    def test_cle_revoquee_avec_date_reculee(self):
+        """Le format 0.1 ne signe pas la date : la reculer ne doit rien changer."""
+        b = charger("revoked-bundle.json")
+        b["ices_envelope"]["signed_at"] = "2026-05-01T00:00:00Z"
+        v = iv.verify_bundle(b, charger("trusted-keys.json"))
+        self.assertEqual(v["anchoring"], "REVOQUEE")
+        self.assertFalse(v["valid"])
+
     def test_integrite_seule(self):
         v = self.verdict("unenrolled-bundle.json", integrite_seule=True)
         self.assertTrue(v["valid"])

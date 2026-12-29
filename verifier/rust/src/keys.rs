@@ -70,9 +70,10 @@ fn horodatage(v: Option<&Value>) -> Result<Option<DateTime<Utc>>> {
     }
 }
 
-/// Statut de la clé à la date de signature : enrôlée, non enrôlée ou révoquée.
-/// Sans date de signature, une clé qui porte une date de révocation est
-/// considérée comme révoquée (refus par prudence).
+/// Statut de la clé d'un sceau 0.1 : enrôlée, non enrôlée ou révoquée.
+/// Le format 0.1 ne signe pas `signed_at` : cette date peut être reculée par
+/// n'importe qui. Une clé qui porte une date de révocation est donc refusée
+/// quelle que soit la date affichée. Un sceau antérieur se refait en 0.2.
 pub fn statut_ancrage(
     pubkey: &[u8; 32],
     signed_at: Option<&Value>,
@@ -90,12 +91,9 @@ pub fn statut_ancrage(
         let debut = horodatage(k.get("valid_from"))?;
         let fin = horodatage(k.get("revoked_at"))?;
         return Ok(match date {
-            None if fin.is_some() => Ancrage::Revoquee,
-            None => Ancrage::Enrolee,
-            Some(d) if debut.is_some_and(|b| d < b) || fin.is_some_and(|f| d >= f) => {
-                Ancrage::Revoquee
-            }
-            Some(_) => Ancrage::Enrolee,
+            _ if fin.is_some() => Ancrage::Revoquee,
+            Some(d) if debut.is_some_and(|b| d < b) => Ancrage::Revoquee,
+            _ => Ancrage::Enrolee,
         });
     }
     Ok(Ancrage::NonEnrolee)

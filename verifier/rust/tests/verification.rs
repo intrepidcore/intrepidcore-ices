@@ -111,7 +111,7 @@ fn sortie_json_et_champs_du_verdict() {
     assert_eq!(v["anchoring"], json!("REVOQUEE"));
     assert_eq!(v["manifest"], json!("NON_VERIFIE"));
     assert_eq!(v["phase_authorization"], json!("NON_VERIFIE"));
-    assert_eq!(v["reasons"], json!(["clé révoquée à la date de signature"]));
+    assert_eq!(v["reasons"], json!(["clé révoquée ou pas encore valide (la date d'un sceau 0.1 n'est pas protégée)"]));
 }
 
 #[test]
@@ -197,10 +197,10 @@ fn bundle_sans_scenario_omet_ce_terme() {
 }
 
 #[test]
-fn revocation_a_la_date_de_signature() {
+fn cle_revoquee_refusee_quelle_que_soit_la_date_affichee() {
     let l = liste(Some("2026-01-01T00:00:00Z"), Some("2026-07-01T00:00:00Z"));
-    // signé avant la révocation : accepté ; à la date exacte ou après : révoqué
-    assert!(verify_bundle(&bundle_signe("2026-06-30T23:59:59Z", false), Some(&l), false).unwrap().valid);
+    // La date d'un sceau 0.1 n'est pas signée : antérieure ou non, la clé révoquée est refusée.
+    assert!(!verify_bundle(&bundle_signe("2026-06-30T23:59:59Z", false), Some(&l), false).unwrap().valid);
     let v = verify_bundle(&bundle_signe("2026-07-01T00:00:00Z", false), Some(&l), false).unwrap();
     assert!(!v.valid);
     assert_eq!(v.anchoring, Ancrage::Revoquee);
@@ -216,9 +216,9 @@ fn signature_avant_valid_from_est_rejetee() {
 
 #[test]
 fn fuseaux_horaires_compares_en_utc() {
-    // 2026-07-01T01:00:00+02:00 = 2026-06-30T23:00:00Z, avant la révocation à minuit UTC.
-    let l = liste(None, Some("2026-07-01T00:00:00Z"));
-    assert!(verify_bundle(&bundle_signe("2026-07-01T01:00:00+02:00", false), Some(&l), false).unwrap().valid);
+    // 2026-07-01T01:00:00+02:00 = 2026-06-30T23:00:00Z, avant le début de validité à minuit UTC.
+    let l = liste(Some("2026-07-01T00:00:00Z"), None);
+    assert!(!verify_bundle(&bundle_signe("2026-07-01T01:00:00+02:00", false), Some(&l), false).unwrap().valid);
 }
 
 #[test]

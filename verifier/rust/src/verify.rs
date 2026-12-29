@@ -19,6 +19,12 @@ use ed25519_dalek::{Signature, VerifyingKey};
 use serde_json::{json, Value};
 use sha3::{Digest, Sha3_256};
 
+/// Ce qu'un sceau 0.1 ne protège pas. Affiché avec chaque verdict.
+pub const LIMITES_0_1: [&str; 2] = [
+    "format 0.1 : la date, le projet et le reste de l'en-tête ne sont pas signés",
+    "format 0.1 : une seule signature, une seule famille d'algorithmes",
+];
+
 /// Verdict complet d'une vérification.
 #[derive(Debug, Clone)]
 pub struct Verdict {
@@ -58,6 +64,8 @@ impl Verdict {
             "manifest": "NON_VERIFIE",
             "phase_authorization": "NON_VERIFIE",
             "reasons": self.reasons,
+            "ices_version": "0.1",
+            "warnings": LIMITES_0_1,
         })
     }
 }
@@ -183,7 +191,7 @@ pub fn verify_bundle(
     }
     match ancrage {
         Ancrage::NonEnrolee => reasons.push("clé non enrôlée dans la liste de confiance"),
-        Ancrage::Revoquee => reasons.push("clé révoquée à la date de signature"),
+        Ancrage::Revoquee => reasons.push("clé révoquée ou pas encore valide (la date d'un sceau 0.1 n'est pas protégée)"),
         _ => {}
     }
 

@@ -8,38 +8,39 @@ ICES est **gratuit à produire et à vérifier**.
 
 ## État du dépôt
 
-Pré-publication, spécification **v0.1**, livre blanc **v4.0** (en relecture). Ce dépôt est privé jusqu'à la publication prévue le 2 novembre 2026.
+Format **0.2**, livre blanc **v4.1**.
 
-- Le **vérificateur de référence** est un script Python en ligne de commande. Il applique la spécification et le livre blanc : arrondi par champ, canonicalisation JCS (RFC 8785), condensat SHA3-256, signature Ed25519, liste locale de clés de confiance avec dates de validité et de révocation, refus par défaut sans liste.
-- Le **vérificateur de production** (binaire Rust hors ligne, `ices-core`) est en développement : voir `verifier/rust/`.
-- Ne sont pas implémentés (Phases 2 et 3 de la feuille de route) : journal de transparence, horodatage en deux paliers, attestation agrafée, Manifeste de Projet. Le tableau d'avancement du livre blanc (section 10) donne le niveau d'affirmation de chaque mécanisme.
+- Le **vérificateur Rust** (`verifier/rust/`) lit les formats 0.2 et 0.1, hors ligne et sans secret partagé. Il produit aussi des sceaux 0.2.
+- Un sceau 0.2 signe **tout le document**, date et projet compris, avec **deux familles d'algorithmes** (Ed25519 et SLH-DSA), et peut être **daté dans un registre** dont la preuve se renouvelle.
+- Le **script Python** (`verifier/python/`) reste la référence du format 0.1.
+- **Le format 0.1 ne protège ni la date ni le projet** : voir `CHANGELOG.md` et la section 10 du livre blanc.
+- Ne sont pas disponibles : registre public ouvert, Manifeste de Projet, audit cryptographique indépendant.
 
 ## Contenu
 
 | Dossier | Contenu | Licence |
 |---|---|---|
 | `spec/` | Spécification ICES v0.1 (source LaTeX et PDF), schéma JSON du MissionBundle | CC BY 4.0 |
-| `whitepaper/` | Livre blanc ICES v4.0 (source LaTeX, PDF, bibliographie, figures) | CC BY 4.0 |
-| `test-vectors/` | Six sceaux d'exemple et la liste de clés de confiance de démonstration | Apache-2.0 |
-| `verifier/python/` | Vérificateur de référence hors ligne | Apache-2.0 |
-| `verifier/rust/` | Vérificateur de production (à venir) | Apache-2.0 |
+| `whitepaper/` | Livre blanc ICES v4.1 (source LaTeX, PDF, bibliographie, figures) | CC BY 4.0 |
+| `test-vectors/` | Sceaux d'exemple 0.1 et 0.2 (`v0.2/`), listes de confiance de démonstration | Apache-2.0 |
+| `verifier/python/` | Vérificateur de référence du format 0.1 | Apache-2.0 |
+| `verifier/rust/` | Vérificateur de production, formats 0.1 et 0.2 | Apache-2.0 |
 | `tests/` | Tests du vérificateur (RFC 8785, did:key, condensat, vecteurs) | Apache-2.0 |
 | `tools/` | Générateur des vecteurs de test | Apache-2.0 |
 | `assets/` | Logos IntrepidCore et IntrepidLab | **non couverts** (voir plus bas) |
 
 ## Vérifier un sceau
 
-Il faut Python 3 et la bibliothèque `pynacl`.
-
 ```bash
-pip install pynacl
-python verifier/python/ices_verify.py test-vectors/example-bundle.json --trusted-keys test-vectors/trusted-keys.json
-python verifier/python/ices_verify.py test-vectors/tampered-bundle.json --trusted-keys test-vectors/trusted-keys.json
+cd verifier/rust && cargo build --release --locked && cd ../..
+V=test-vectors/v0.2
+verifier/rust/target/release/ices verify $V/example.json --trust $V/trust.json --root $V/root.json
+verifier/rust/target/release/ices verify $V/revoked-backdated.json --trust $V/trust.json --root $V/root.json
 ```
 
-Codes de sortie : `0` sceau conforme, `1` sceau rejeté, `2` vérification impossible (fichier malformé, option manquante). Les six résultats attendus sont dans `test-vectors/README.md`.
+Codes de sortie : `0` conforme, `1` rejeté, `2` non vérifiable, `3` liste de confiance périmée. Les résultats attendus sont dans `test-vectors/v0.2/README.md`. Sans liste de confiance, le vérificateur refuse.
 
-Le vérificateur recalcule le condensat SHA3-256 sur les blocs canonicalisés, vérifie la signature Ed25519 avec la clé publique du sceau, puis contrôle que cette clé figure dans la liste de clés de confiance et qu'elle n'était pas révoquée à la date de signature. Sans `--trusted-keys`, il refuse (fail-closed) ; l'option `--integrity-only` limite explicitement la vérification à l'intégrité et le dit dans le verdict. Aucun secret partagé n'est nécessaire. Sous Windows, lancez la commande avec `PYTHONUTF8=1` si la console affiche une erreur d'encodage.
+Pour un sceau 0.1, `ices verify sceau.json --trusted-keys cles.json`, ou le script Python (`pip install pynacl`).
 
 Lancer les tests :
 

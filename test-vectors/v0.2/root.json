@@ -1,0 +1,14 @@
+{
+  "holder": "Racine de démonstration",
+  "key_id": "demo-racine",
+  "keys": [
+    {
+      "alg": "Ed25519",
+      "pubkey": "d0tEAagjaMY9w6bIFgXGZnWJj9tQuoFMPnK9qxuNA58="
+    },
+    {
+      "alg": "SLH-DSA-SHAKE-192s",
+      "pubkey": "4SAuUFwqrPFd8/sg97FVQaD1TUBfZRlHBWONl21ENzeHuswNGYhjMziu7rmvZ3/+"
+    }
+  ]
+}

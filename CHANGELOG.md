@@ -2,6 +2,18 @@
 
 ## [Non publié]
 
+### Format 0.2 et livre blanc v4.1 (29 décembre 2026)
+
+Trois faiblesses du format 0.1, trouvées par l'auteur et corrigées :
+
+- **La date et le projet n'étaient pas signés.** Tout l'en-tête et le bloc `protected` de l'enveloppe entrent désormais dans le condensat, avec séparation par bloc.
+- **Une clé révoquée restait acceptée si l'on reculait la date affichée.** Une clé révoquée n'est acceptée que si un registre prouve que le sceau existait avant la révocation. Pour les sceaux 0.1, elle est refusée dans tous les cas (Rust et Python).
+- **Une seule famille d'algorithmes.** Deux signatures sont exigées : Ed25519 et SLH-DSA-SHAKE-192s (FIPS 205).
+
+Ajouts : registre daté à ajout seul et preuve d'inclusion (RFC 9162, avec SHA3-256), renouvellement par lots, liste de confiance signée par la racine avec date limite et état des algorithmes, code de sortie 3, commandes `keygen`, `seal`, `stamp` et `trust-sign`, neuf vecteurs dans `test-vectors/v0.2/`, contrôle par une seconde implémentation et par OpenSSL (`tests/test_0_2.py`).
+
+Les sceaux 0.1 restent lisibles ; le vérificateur rappelle ce qu'ils ne protègent pas. Livre blanc v4.1 : section sur les trois faiblesses, cadrage de la menace revu, annexe A réécrite.
+
 ### Livre blanc v4.0 (remplace la v3.0 de juillet 2026)
 
 - Mise aux normes du guide de rédaction v7.0 : couverture double marque, page de titre avec métadonnées, résumé exécutif de 130 mots, pagination romaine puis « page / total », listes des figures et des tableaux, annexes en lettres, statut et signatures.

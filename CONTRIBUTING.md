@@ -10,4 +10,4 @@ Les contributions sont les bienvenues : corrections de la spécification, vecteu
 
 **Hiérarchie des textes.** Le livre blanc fait foi. Si le schéma, la spécification ou le code divergent du livre blanc, c'est le schéma, la spécification ou le code qui se corrige, jamais le livre blanc pour s'aligner sur un code qui ne fait pas ce que le texte demande.
 
-**Ce qui ne change pas sans discussion :** l'ordre des blocs du condensat, l'algorithme de condensat (SHA3-256), l'algorithme de signature (Ed25519), la table de précision par champ et la canonicalisation JCS. Un écart sur ces points fait dériver le condensat et casse l'interopérabilité entre implémentations.
+**Ce qui ne change pas sans discussion :** l'ordre des blocs du condensat, l'algorithme de condensat (SHA3-256), les algorithmes de signature (Ed25519 et SLH-DSA-SHAKE-192s), la table de précision par champ et la canonicalisation JCS. Un écart sur ces points fait dériver le condensat et casse l'interopérabilité entre implémentations.

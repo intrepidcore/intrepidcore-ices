@@ -35,6 +35,13 @@ jobs:
           pip install pynacl
           ext=""; [ "$RUNNER_OS" = "Windows" ] && ext=".exe"
           ICES_BIN="$PWD/target/release/ices$ext" python ../../tests/test_rust_parity.py
+      - name: Seconde implémentation du format 0.2 (Python et OpenSSL)
+        shell: bash
+        run: |
+          ext=""; [ "$RUNNER_OS" = "Windows" ] && ext=".exe"
+          export ICES_BIN="$PWD/target/release/ices$ext" PYTHONUTF8=1
+          if openssl list -signature-algorithms 2>/dev/null | grep -qi 'SLH-DSA'; then python ../../tests/test_0_2.py
+          else echo "OpenSSL de cette machine sans SLH-DSA : seuls les verdicts du binaire sont contrôlés"; python ../../tests/test_0_2.py Binaire; fi
       - name: Six vecteurs publics
         shell: bash
         run: |

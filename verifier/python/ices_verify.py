@@ -12,8 +12,8 @@ Il applique la spécification ICES v0.1 et le livre blanc ICES v4.0 :
    dans cet ordre (spécification, section 3). Un bundle sans `scenario` omet ce terme.
 3. Signature Ed25519 vérifiée avec la clé publique du sceau.
 4. Ancrage de confiance : la clé du sceau doit figurer dans la liste de clés de
-   confiance fournie (`--trusted-keys`) et ne pas avoir été révoquée à la date de
-   signature. Sans liste, le vérificateur refuse (fail-closed) ; `--integrity-only`
+   confiance fournie (`--trusted-keys`) et ne pas être révoquée, quelle que soit la
+   date affichée, que ce format ne signe pas. Sans liste, le vérificateur refuse (fail-closed) ; `--integrity-only`
    limite explicitement la vérification à l'intégrité.
 
 Non couvert par cette version (Phases 2 et 3 de la feuille de route) : horodatage
@@ -208,15 +208,17 @@ def _horodatage(s: str | None) -> datetime | None:
 
 
 def statut_ancrage(pub: bytes, signed_at: str | None, cles_confiance: list[dict]) -> str:
-    """ENROLEE, NON_ENROLEE ou REVOQUEE à la date de signature."""
+    """ENROLEE, NON_ENROLEE ou REVOQUEE.
+
+    Le format 0.1 ne signe pas `signed_at` : une clé révoquée est refusée quelle
+    que soit la date affichée.
+    """
     date = _horodatage(signed_at)
     for k in cles_confiance:
         if cle_publique(k["pubkey"]) != pub:
             continue
         debut, fin = _horodatage(k.get("valid_from")), _horodatage(k.get("revoked_at"))
-        if date is None:
-            return "REVOQUEE" if fin else "ENROLEE"
-        if (debut and date < debut) or (fin and date >= fin):
+        if fin or (debut and date and date < debut):
             return "REVOQUEE"
         return "ENROLEE"
     return "NON_ENROLEE"
@@ -229,6 +231,8 @@ def verify_bundle(bundle: dict, cles_confiance: list[dict] | None, integrite_seu
     env = bundle.get("ices_envelope")
     if env is None:
         raise MalformedBundle("bundle non scellé (ices_envelope absent)")
+    if isinstance(env, dict) and "protected" in env:
+        raise MalformedBundle("sceau 0.2 : utiliser le vérificateur Rust (`ices verify`)")
     try:
         if env["alg"] != "Ed25519" or env["digest_alg"] != "SHA3-256":
             raise MalformedBundle(f"algorithmes non conformes à ICES v0.1 : {env['alg']}, {env['digest_alg']}")
@@ -278,7 +282,7 @@ def verify_bundle(bundle: dict, cles_confiance: list[dict] | None, integrite_seu
 _ANCRAGE = {
     "ENROLEE": "clé enrôlée",
     "NON_ENROLEE": "CLÉ NON ENRÔLÉE",
-    "REVOQUEE": "CLÉ RÉVOQUÉE à la date de signature",
+    "REVOQUEE": "CLÉ RÉVOQUÉE ou pas encore valide",
     "NON_VERIFIE": "non vérifié (--integrity-only)",
 }
 
@@ -294,7 +298,7 @@ def afficher(v: dict) -> None:
     print(_ligne("Signature Ed25519", "VALIDE" if v["signature"] else "INVALIDE"))
     print(_ligne("Signataire", f"{v['signer']} ({_ANCRAGE[v['anchoring']]})"))
     print(_ligne("Identifiant de clé", v["signer_did"]))
-    print(_ligne("Horodatage", f"{v['signed_at']} (palier 1 : date déclarée par l'émetteur)"))
+    print(_ligne("Horodatage", f"{v['signed_at']} (date déclarée, NON PROTÉGÉE par le format 0.1)"))
     print(_ligne("Manifeste de Projet", "non vérifié (Phase 3 de la feuille de route)"))
     print(_ligne("Domaine, moteur", f"{v['domain']}, {v['engine_version']}"))
     if v["gates_failed"]:
